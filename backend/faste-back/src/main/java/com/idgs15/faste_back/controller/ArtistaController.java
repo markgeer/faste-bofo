@@ -1,5 +1,6 @@
 package com.idgs15.faste_back.controller;
 
+import jakarta.validation.Valid;
 import com.idgs15.faste_back.dto.request.ArtistaRequest;
 import com.idgs15.faste_back.dto.response.ApiResponse;
 import com.idgs15.faste_back.entity.Artista;
@@ -48,7 +49,7 @@ public class ArtistaController {
     // ❌ SOLO ADMIN - Crear artista
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse> createArtista(@RequestBody ArtistaRequest request, Authentication auth) {
+    public ResponseEntity<ApiResponse> createArtista(@Valid @RequestBody ArtistaRequest request, Authentication auth) {
         if (artistaRepository.existsByNombre(request.getNombre())) {
             return ResponseEntity.badRequest()
                     .body(new ApiResponse(false, "El artista ya existe en la base de datos"));
@@ -78,7 +79,7 @@ public class ArtistaController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse> updateArtista(@PathVariable Integer id, 
-                                                      @RequestBody ArtistaRequest request) {
+                                                      @Valid @RequestBody ArtistaRequest request) {
         return artistaRepository.findById(id)
                 .map(artista -> {
                     artista.setNombre(request.getNombre());

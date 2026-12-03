@@ -1,5 +1,6 @@
 package com.idgs15.faste_back.controller;
 
+import com.idgs15.faste_back.util.Fechas;
 import com.idgs15.faste_back.dto.request.RetoDiarioRequest;
 import com.idgs15.faste_back.dto.response.ApiResponse;
 import com.idgs15.faste_back.entity.*;
@@ -199,7 +200,7 @@ public class AdminController {
         RetoDiario retoDiario = new RetoDiario();
         retoDiario.setRetoId(request.getRetoId());
         retoDiario.setUsuarioId(request.getUsuarioId());
-        retoDiario.setFechaAsignacion(request.getFechaAsignacion() != null ? request.getFechaAsignacion() : LocalDate.now());
+        retoDiario.setFechaAsignacion(request.getFechaAsignacion() != null ? request.getFechaAsignacion() : Fechas.hoy());
         retoDiario.setCompletado(false);
 
         retoDiarioRepository.save(retoDiario);
@@ -244,7 +245,7 @@ public class AdminController {
         
         // Retos completados hoy
         long retosCompletadosHoy = retoDiarioRepository.findAll().stream()
-                .filter(rd -> rd.getFechaAsignacion().equals(LocalDate.now()) && rd.getCompletado())
+                .filter(rd -> rd.getFechaAsignacion().equals(Fechas.hoy()) && rd.getCompletado())
                 .count();
         
         // Usuarios activos (con al menos un reto cumplido)

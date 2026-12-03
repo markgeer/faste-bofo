@@ -20,6 +20,10 @@ public class RetoCumplido {
     
     @Column(name = "imagen_url", nullable = false, length = 500)
     private String imagenUrl;
+
+    // Identificador de la imagen en Cloudinary (permite borrarla después)
+    @Column(name = "imagen_public_id", length = 255)
+    private String imagenPublicId;
     
     @Column(columnDefinition = "TEXT")
     private String descripcion;

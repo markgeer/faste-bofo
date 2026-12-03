@@ -29,7 +29,14 @@ public class UsuarioController {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         if (datos.containsKey("nombre")) {
-            usuario.setNombre(datos.get("nombre"));
+            String nombre = datos.get("nombre") == null ? "" : datos.get("nombre").trim();
+            if (nombre.length() < 2 || nombre.length() > 100) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("success", false);
+                error.put("message", "El nombre debe tener entre 2 y 100 caracteres");
+                return ResponseEntity.badRequest().body(error);
+            }
+            usuario.setNombre(nombre);
         }
         if (datos.containsKey("bio")) {
             usuario.setBio(datos.get("bio"));

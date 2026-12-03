@@ -1,5 +1,6 @@
 package com.idgs15.faste_back.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class Usuario {
     @Column(unique = true, nullable = false, length = 150)
     private String email;
     
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // 🔐 no se envía en las respuestas
     @Column(nullable = false)
     private String password;
     

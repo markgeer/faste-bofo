@@ -7,9 +7,12 @@ import com.idgs15.faste_back.dto.response.AuthResponse;
 import com.idgs15.faste_back.entity.Usuario;
 import com.idgs15.faste_back.repository.UsuarioRepository;
 import com.idgs15.faste_back.security.JwtUtil;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/auth")
@@ -26,28 +29,37 @@ public class AuthController {
     }
     
     @PostMapping("/registro")
-    public ResponseEntity<ApiResponse> registro(@RequestBody RegistroRequest request) {
-        if (usuarioRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.badRequest().body(new ApiResponse(false, "El email ya está registrado"));
+    public ResponseEntity<ApiResponse> registro(@Valid @RequestBody RegistroRequest request) {
+        String email = request.getEmail().trim();
+        if (usuarioRepository.existsByEmail(email)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ApiResponse(false, "El email ya está registrado"));
         }
         
         Usuario usuario = new Usuario();
-        usuario.setNombre(request.getNombre());
-        usuario.setEmail(request.getEmail());
+        usuario.setNombre(request.getNombre().trim());
+        usuario.setEmail(email);
+        usuario.setRol("user"); // 🔐 todo registro público es usuario normal
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
         usuario.setBio(request.getBio());
         
         usuarioRepository.save(usuario);
-        return ResponseEntity.ok(new ApiResponse(true, "Usuario registrado exitosamente"));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse(true, "Usuario registrado exitosamente"));
     }
     
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
-        var usuario = usuarioRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new RuntimeException("Email o contraseña incorrectos"));
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        // Mismo mensaje para email o contraseña incorrectos (no revela qué falló)
+        var usuario = usuarioRepository.findByEmail(request.getEmail().trim())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos"));
         
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
-            throw new RuntimeException("Email o contraseña incorrectos");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos");
+        }
+
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tu cuenta está desactivada");
         }
         
         String token = jwtUtil.generateToken(usuario.getEmail(), usuario.getRol());
