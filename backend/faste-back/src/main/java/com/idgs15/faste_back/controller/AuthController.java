@@ -66,9 +66,12 @@ public class AuthController {
         
         AuthResponse response = new AuthResponse();
         response.setToken(token);
+        response.setId(usuario.getId());
         response.setEmail(usuario.getEmail());
         response.setNombre(usuario.getNombre());
         response.setRol(usuario.getRol());
+        response.setAvatarUrl(usuario.getAvatarUrl());
+        response.setBio(usuario.getBio());
         
         return ResponseEntity.ok(response);
     }
